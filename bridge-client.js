@@ -10,7 +10,7 @@
   const protocol='SAAITA_RPC_V1';
   const pending=new Map();
   let peer=null, frame=null, popup=null, timer=null, waiters=[], failed=false;
-  const failure=()=>new Error('Conexão com o servidor indisponível. Atualize a página ou abra a versão original.');
+  const failure=()=>new Error('Conexão com o servidor indisponível. Atualize a página ou conecte novamente à conta Google.');
   const setStatus=(s)=>{const status=document.getElementById('api-status');if(status)status.textContent=s;};
   function finishReady(error){
     clearTimeout(timer);timer=null;
@@ -27,7 +27,7 @@
       popup=window.open(url.href,'saaita-server-'+channel,'popup,width=520,height=400');
       if(!popup){setStatus('Permita a abertura da conexão Google.');return;}
       btn.disabled=true;setStatus('Aguardando a conexão Google. Mantenha a janela aberta.');
-      timer=setTimeout(()=>{failed=true;btn.disabled=false;setStatus('A conexão Google não respondeu. Use a versão original.');finishReady(failure());},30000);
+      timer=setTimeout(()=>{failed=true;btn.disabled=false;setStatus('A conexão Google não respondeu. Atualize e tente conectar novamente.');finishReady(failure());},30000);
     };
     area.after(btn);
   }
