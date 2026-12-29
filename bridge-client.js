@@ -2,9 +2,9 @@
 (function(){
   'use strict';
   const ROOT='https://geiancouto-ops.github.io';
-  const GAS='https://script.google.com/macros/s/AKfycbyzX0QqZWFKsvHW0OyMtbXcS44P2C8xqfU0MJe1Arpk/dev';
+  const GAS='https://script.google.com/macros/s/AKfycbxvkj2vMU5RaW_pu365PetuLpb_nFoJUMbWFwkOXqPwwCsqLW7jDoGR7uLrDyZI4A6-2g/exec';
   const GAS_ORIGIN='https://n-tde2swpzwkwse3t6rwzhfinlthm4kc5hzjrh42i-0lu-script.googleusercontent.com';
-  const METHODS=Object.freeze(['saaSolicitarCodigo','saaEntrar','saaSessao','saaSair','saaPainel','saaCadListar','saaCadSalvar','saaCadTurmasDestino','saaAvalListar','saaAvalItens','saaAvalSalvar','saaCartLista','saaCartModelo','saaCartCriarAplicacao','saaCartAplicacao','saaCartEmitir','saaCartResolver','saaLeituraLista','saaLeituraAplicacao','saaLeituraSalvarManual','saaOmrBiblioteca','saaOmrReceberArquivo','saaOmrSalvarPaginas','saaOmrAmostra','saaTabularGerar','saaTabularSincronizar','saaTabularAuto','saaTabularLista','saaOmrMapas','saaRelatorioResultados']);
+  const METHODS=Object.freeze(['saaSolicitarCodigo','saaEntrar','saaSessao','saaSair','saaPainel','saaCadListar','saaCadSalvar','saaCadTurmasDestino','saaAvalListar','saaAvalItens','saaAvalSalvar','saaCartLista','saaCartModelo','saaCartCriarAplicacao','saaCartAplicacao','saaCartEmitir','saaCartResolver','saaLeituraLista','saaLeituraAplicacao','saaLeituraSalvarManual','saaOmrReceberArquivo','saaOmrSalvarPaginas','saaOmrAmostra','saaTabularGerar','saaTabularSincronizar','saaTabularAuto','saaTabularLista','saaOmrMapas','saaRelatorioResultados']);
   if(location.origin!==ROOT || self!==top) return;
   const channel=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
   const protocol='SAAITA_RPC_V1';
@@ -28,12 +28,11 @@
       if(!popup){setStatus('Permita a abertura da conexão Google.');return;}
       btn.disabled=true;setStatus('Aguardando a conexão Google. Mantenha a janela aberta.');
       timer=setTimeout(()=>{failed=true;btn.disabled=false;setStatus('A conexão Google não respondeu. Use a versão original.');finishReady(failure());},30000);
-      const check=document.getElementById('api-test');
-      if(check)waiters.push({resolve:()=>{window.google.script.run.withSuccessHandler(r=>{check.dataset.result=r&&r.ok===false?'rejected':'unexpected';check.textContent=r&&r.ok===false?'Conexão verificada · sessão inválida recusada.':'Resposta inesperada do servidor.'}).withFailureHandler(()=>{}).saaSessao('invalid-test-session');},reject:()=>{}});
     };
     area.after(btn);
   }
   function connect(){
+    if(peer&&popup&&popup.closed){peer=null;popup=null;frame=null;failed=true;setStatus('Conexão Google encerrada. Conecte novamente.');showConnect();return Promise.reject(failure());}
     if(peer)return Promise.resolve();
     if(failed)return Promise.reject(failure());
     return new Promise((resolve,reject)=>{
@@ -43,13 +42,10 @@
       frame=document.createElement('iframe');frame.title='Conexão segura com SAAITA';frame.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;border:0;bottom:0;left:0;opacity:0;pointer-events:none';frame.referrerPolicy='strict-origin-when-cross-origin';
       frame.src=url.href;document.body.append(frame);
       setStatus('Conectando ao servidor…');
-      timer=setTimeout(()=>{failed=true;setStatus('Servidor indisponível. Use a versão original ou atualize a página.');finishReady(failure());showConnect();},16000);
+      timer=setTimeout(()=>{failed=true;setStatus('Para conectar à sua conta Google, use o botão abaixo.');finishReady(failure());showConnect();},8000);
     });
   }
   window.addEventListener('message',e=>{
-    if(e.data&&e.data.protocol===protocol&&e.data.channel===channel&&e.data.type==='READY'){
-      const check=document.getElementById('api-test');if(check)check.dataset.readyOrigin=e.origin;
-    }
     if(e.origin!==GAS_ORIGIN || !e.source || e.data===null || typeof e.data!=='object')return;
     const d=e.data;if(d.protocol!==protocol || d.channel!==channel)return;
     if(d.type==='READY' && !peer && (frame||popup) && !failed) {
@@ -85,12 +81,3 @@
   // Warm the connection in parallel with interface startup; never send data before a call.
   document.addEventListener('DOMContentLoaded',()=>{connect().catch(()=>{});},{once:true});
 })();
-// Pilot only: verify the backend rejects an invalid, non-user session.
-document.addEventListener('DOMContentLoaded',()=>{
-  const check=document.getElementById('api-test');
-  if(!check||!window.google)return;
-  window.google.script.run.withSuccessHandler(r=>{
-    check.dataset.result=r&&r.ok===false?'rejected':'unexpected';
-    check.textContent=r&&r.ok===false?'Conexão verificada · sessão inválida recusada.':'Resposta inesperada do servidor.';
-  }).withFailureHandler(()=>{check.dataset.result='unavailable';check.textContent='Conexão de teste indisponível.';}).saaSessao('invalid-test-session');
-},{once:true});
