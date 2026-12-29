@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Teste de segurança SAAITA</title><body><p id="api-status" aria-live="polite"></p><button id="start">Testar bloqueio de consultas sem sessão</button><pre id="result">Aguardando</pre><script src="bridge-piloto.js?v=1"></script><script>
+document.querySelector('#start').onclick=async function(){
+const names=['saaPainel','saaCadListar','saaCadSalvar','saaCadTurmasDestino','saaAvalListar','saaAvalItens','saaAvalSalvar','saaCartLista','saaCartModelo','saaCartCriarAplicacao','saaCartAplicacao','saaCartEmitir','saaCartResolver','saaLeituraLista','saaLeituraAplicacao','saaLeituraSalvarManual','saaOmrReceberArquivo','saaOmrSalvarPaginas','saaOmrAmostra','saaTabularGerar','saaTabularSincronizar','saaTabularAuto','saaTabularLista','saaRelatorioResultados','saaOmrMapas','saaSessao'];
+const out=document.querySelector('#result');let results=[];this.disabled=true;
+const token='0'.repeat(64);let cursor=0;
+const call=method=>new Promise(resolve=>google.script.run.withSuccessHandler(v=>resolve(v&&v.ok===false&&(method==='saaSessao'||v.expired===true)?'BLOQUEADO':'FALHA')).withFailureHandler(()=>resolve('ERRO'))[method](token));
+await Promise.all(Array.from({length:4},async()=>{while(cursor<names.length){const n=names[cursor++];const state=await call(n);results.push([n,state]);out.textContent=results.map(r=>r.join(' — ')).join('\n');}}));out.textContent+='\nTOTAL: '+results.filter(r=>r[1]==='BLOQUEADO').length+'/'+names.length;this.disabled=false;
+}
+</script></body></html>
