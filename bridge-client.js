@@ -57,7 +57,7 @@
   function rpc(method,args,ok,fail){
     connect().then(()=>{
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-      let t=setTimeout(()=>{pending.delete(id);fail(failure());},150000);
+      let t=setTimeout(()=>{pending.delete(id);fail(failure());},method==='saaPadroesListar'?14000:150000);
       pending.set(id,{ok,fail,timer:t});
       try{peer.postMessage({protocol,channel,id,type:'CALL',method,args},GAS_ORIGIN);}
       catch(_){pending.delete(id);clearTimeout(t);fail(failure());}
@@ -70,6 +70,15 @@
     for(const name of METHODS)Object.defineProperty(r,name,{value:(...args)=>rpc(name,args,ok,fail)});
     return Object.freeze(r);
   }
+  // Recreate the inactive iframe after printing or on a safe, user-requested retry.
+  // Never interrupt a pending write or resend a mutation automatically.
+  window.SaaBridgeRefresh=()=>{
+    if(pending.size||waiters.length&&!failed)return connect();
+    clearTimeout(timer);timer=null;peer=null;failed=false;
+    if(frame)frame.remove();frame=null;
+    const btn=document.getElementById('api-connect');if(btn)btn.remove();
+    return connect();
+  };
   window.google=Object.freeze({script:Object.freeze({run:run()})});
   // Warm the connection in parallel with interface startup; never send data before a call.
   document.addEventListener('DOMContentLoaded',()=>{connect().catch(()=>{});},{once:true});
