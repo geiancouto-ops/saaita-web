@@ -15,9 +15,11 @@ const add=(i,c)=>p[i].setAttribute('class',(p[i].getAttribute('class')||'')+' '+
 add(0,'intro-backing');[1,2,4,6,8,24,25,26,27,28].forEach(i=>add(i,'intro-map'));
 add(12,'intro-rim');add(13,'intro-caption');add(14,'intro-first');[10,11].forEach(i=>add(i,'intro-i'));add(15,'intro-last');[16,17,18,19,20].forEach(i=>add(i,'intro-pencil'));[21,22,23].forEach((i,j)=>add(i,'intro-bar intro-bar-'+j));
 // Second A copied from the original first A and replaced by the original pencil paths.
-const el=t=>svg.ownerDocument.createElementNS(ns,t),clip=el('clipPath'),rect=el('rect');
-clip.id='saaita-intro-a';for(const [k,v] of Object.entries({x:7346,y:8500,width:635,height:1200}))rect.setAttribute(k,v);clip.append(rect);defs.append(clip);
-const ghost=el('g'),pos=el('g'),a=p[14].cloneNode(true);a.setAttribute('class','fil7');a.setAttribute('clip-path','url(#saaita-intro-a)');pos.setAttribute('transform','translate(632 0)');pos.append(a);ghost.setAttribute('class','intro-ghost');ghost.append(pos);g.insertBefore(ghost,p[16]);
+const el=t=>svg.ownerDocument.createElementNS(ns,t);
+// Isolate the exact A contours: the original combined S/A path overlaps a rectangular crop.
+const ghost=el('g'),pos=el('g'),a=el('path'),aOutline=p[14].getAttribute('d').split('zm566.21 -285.16')[1];
+if(!aOutline)return;
+a.setAttribute('class','fil7');a.setAttribute('d','M7979.21 8660.72'+aOutline);pos.setAttribute('transform','translate(632 0)');pos.append(a);ghost.setAttribute('class','intro-ghost');ghost.append(pos);g.insertBefore(ghost,p[16]);
 const trace=p[12].cloneNode(true);trace.setAttribute('class','intro-trace');trace.setAttribute('pathLength','1');g.insertBefore(trace,p[12]);
 const style=el('style');style.textContent=
 '.intro-backing{opacity:0;animation:appear .18s 2.76s forwards}'+
