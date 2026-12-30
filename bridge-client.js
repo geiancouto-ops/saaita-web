@@ -11,7 +11,7 @@
   const pending=new Map();
   let peer=null, frame=null, timer=null, waiters=[], failed=false;
   const failure=()=>new Error('Não foi possível conectar ao SAAITA. Tente novamente.');
-  const setStatus=(s)=>{const status=document.getElementById('api-status');if(status)status.textContent=s;};
+  const setStatus=(s,state='')=>{const status=document.getElementById('api-status');if(status){status.classList.toggle('is-connecting',state==='connecting');status.textContent=s;}};
   function finishReady(error){
     clearTimeout(timer);timer=null;
     const queue=waiters;waiters=[];
@@ -34,7 +34,7 @@
       const url=new URL(GAS);url.searchParams.set('bridge','1');url.searchParams.set('channel',channel);
       frame=document.createElement('iframe');frame.title='Conexão segura com SAAITA';frame.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;border:0;bottom:0;left:0;opacity:0;pointer-events:none';frame.referrerPolicy='strict-origin-when-cross-origin';
       if('credentialless' in frame)frame.credentialless=true;frame.src=url.href;document.body.append(frame);
-      setStatus('Conectando ao SAAITA…');
+      setStatus('Preparando acesso…','connecting');
       timer=setTimeout(()=>{failed=true;setStatus('Não foi possível conectar. Verifique sua internet e tente novamente.');finishReady(failure());showConnect();},20000);
     });
   }
