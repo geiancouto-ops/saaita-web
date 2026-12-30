@@ -1,11 +1,11 @@
 // Static browser RPC adapter. No secrets or student records are persisted here.
 (function(){
   'use strict';
-  const ROOT='https://geiancouto-ops.github.io';
+  const ROOTS=Object.freeze(['https://geiancouto-ops.github.io','https://saaita.seducitarema.net']);
   const GAS='https://script.google.com/macros/s/AKfycbxKwgUzup5nU0GsbpKlwXDuRJmUPKQwz5D_rzfMaeCLNnkcOt07wCWxGszwMfWKlzqS-w/exec';
   const GAS_ORIGIN='https://n-tde2swpzwkwse3t6rwzhfinlthm4kc5hzjrh42i-0lu-script.googleusercontent.com';
   const METHODS=Object.freeze(['saaSolicitarCodigo','saaEntrar','saaSessao','saaSair','saaPainel','saaCadListar','saaCadSalvar','saaCadTurmasDestino','saaAvalListar','saaAvalItens','saaAvalSalvar','saaCartLista','saaCartModelo','saaCartHomologar','saaCartCriarAplicacao','saaCartAplicacao','saaCartEmitir','saaCartResolver','saaLeituraLista','saaLeituraAplicacao','saaLeituraSalvarManual','saaOmrReceberArquivo','saaOmrSalvarPaginas','saaOmrAmostra','saaTabularGerar','saaTabularSincronizar','saaTabularAuto','saaTabularLista','saaOmrMapas','saaRelatorioResultados','saaPadroesListar','saaPadroesSalvar']);
-  if(location.origin!==ROOT || self!==top) return;
+  if(!ROOTS.includes(location.origin) || self!==top) return;
   const channel=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
   const protocol='SAAITA_RPC_V1';
   const pending=new Map();
@@ -31,7 +31,7 @@
     return new Promise((resolve,reject)=>{
       waiters.push({resolve,reject});
       if(frame)return;
-      const url=new URL(GAS);url.searchParams.set('bridge','1');url.searchParams.set('channel',channel);
+      const url=new URL(GAS);url.searchParams.set('bridge','1');url.searchParams.set('channel',channel);url.searchParams.set('origin',location.origin);
       frame=document.createElement('iframe');frame.title='Conexão segura com SAAITA';frame.style.cssText='position:fixed;width:1px;height:1px;overflow:hidden;border:0;bottom:0;left:0;opacity:0;pointer-events:none';frame.referrerPolicy='strict-origin-when-cross-origin';
       if('credentialless' in frame)frame.credentialless=true;frame.src=url.href;document.body.append(frame);
       setStatus('Preparando acesso…','connecting');
