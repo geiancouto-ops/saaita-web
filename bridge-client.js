@@ -4,7 +4,7 @@
   const ROOTS=Object.freeze(['https://geiancouto-ops.github.io','https://saaita.seducitarema.net']);
   const GAS='https://script.google.com/macros/s/AKfycbxKwgUzup5nU0GsbpKlwXDuRJmUPKQwz5D_rzfMaeCLNnkcOt07wCWxGszwMfWKlzqS-w/exec';
   const GAS_ORIGIN='https://n-tde2swpzwkwse3t6rwzhfinlthm4kc5hzjrh42i-0lu-script.googleusercontent.com';
-  const METHODS=Object.freeze(['saaSolicitarCodigo','saaEntrar','saaSessao','saaSair','saaPainel','saaCadListar','saaCadSalvar','saaCadTurmasDestino','saaAvalListar','saaAvalItens','saaAvalSalvar','saaCartLista','saaCartModelo','saaCartHomologar','saaCartCriarAplicacao','saaCartAplicacao','saaCartEmitir','saaCartResolver','saaLeituraLista','saaLeituraAplicacao','saaLeituraSalvarManual','saaOmrReceberArquivo','saaOmrSalvarPaginas','saaOmrAmostra','saaTabularGerar','saaTabularSincronizar','saaTabularAuto','saaTabularLista','saaOmrMapas','saaRelatorioResultados','saaPadroesListar','saaPadroesSalvar']);
+  const METHODS=Object.freeze(['saaSolicitarCodigo','saaEntrar','saaSessao','saaSair','saaPainel','saaCadListar','saaCadSalvar','saaCadTurmasDestino','saaAvalListar','saaAvalItens','saaAvalSalvar','saaCartLista','saaCartModelo','saaCartHomologar','saaCartCriarAplicacao','saaCartAplicacao','saaCartEmitir','saaCartResolver','saaLeituraLista','saaLeituraAplicacao','saaLeituraSalvarManual','saaOmrReceberArquivo','saaOmrSalvarPaginas','saaOmrAmostra','saaTabularGerar','saaTabularSincronizar','saaTabularAuto','saaTabularLista','saaTabularRede','saaTabularRedeGerar','saaOmrMapas','saaRelatorioResultados','saaPadroesListar','saaPadroesSalvar']);
   if(!ROOTS.includes(location.origin) || self!==top) return;
   const channel=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
   const protocol='SAAITA_RPC_V1';
@@ -57,7 +57,7 @@
   function rpc(method,args,ok,fail){
     connect().then(()=>{
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-      let t=setTimeout(()=>{pending.delete(id);fail(failure());},method==='saaPadroesListar'?14000:150000);
+      let t=setTimeout(()=>{pending.delete(id);fail(failure());},method==='saaPadroesListar'?14000:method==='saaTabularRedeGerar'?360000:150000);
       pending.set(id,{ok,fail,timer:t});
       try{peer.postMessage({protocol,channel,id,type:'CALL',method,args},GAS_ORIGIN);}
       catch(_){pending.delete(id);clearTimeout(t);fail(failure());}
