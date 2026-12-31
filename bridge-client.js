@@ -9,7 +9,7 @@
   const channel=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
   const protocol='SAAITA_RPC_V1';
   const pending=new Map();
-  let peer=null, frame=null, timer=null, waiters=[], failed=false;
+  let peer=null, frame=null, timer=null, waiters=[], failed=false, sessionEpoch=0;
   const failure=()=>new Error('Não foi possível conectar ao SAAITA. Tente novamente.');
   const setStatus=(s,state='')=>{const status=document.getElementById('api-status');if(status){status.classList.toggle('is-connecting',state==='connecting');status.textContent=s;}};
   function finishReady(error){
@@ -55,13 +55,15 @@
     d.ok===true ? item.ok(d.value) : item.fail(new Error('Não foi possível concluir a operação.'));
   });
   function rpc(method,args,ok,fail){
+    const epoch=sessionEpoch, onFailure=e=>{if(epoch===sessionEpoch)fail(e);};
     connect().then(()=>{
+      if(epoch!==sessionEpoch)return;
       const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
       let t=setTimeout(()=>{pending.delete(id);fail(failure());},method==='saaPadroesListar'?14000:method==='saaTabularRedeGerar'?360000:150000);
       pending.set(id,{ok,fail,timer:t});
       try{peer.postMessage({protocol,channel,id,type:'CALL',method,args},GAS_ORIGIN);}
       catch(_){pending.delete(id);clearTimeout(t);fail(failure());}
-    },fail);
+    },onFailure);
   }
   function run(ok=()=>{},fail=()=>{}){
     const r=Object.create(null);
@@ -70,6 +72,13 @@
     for(const name of METHODS)Object.defineProperty(r,name,{value:(...args)=>rpc(name,args,ok,fail)});
     return Object.freeze(r);
   }
+  // Reset the browser session immediately. Never replay or cancel a server-side
+  // mutation already sent; just discard old session callbacks locally.
+  window.SaaBridgeInvalidate=()=>{
+    sessionEpoch++;
+    for(const item of pending.values())clearTimeout(item.timer);
+    pending.clear();
+  };
   // Recreate the inactive iframe after printing or on a safe, user-requested retry.
   // Never interrupt a pending write or resend a mutation automatically.
   window.SaaBridgeRefresh=()=>{
